@@ -384,6 +384,8 @@
 							  "clojure"
 
 							  "javascript"
+							  "../experimental/nodejs-repl-dwim"
+
 							  ;; "kotlin"
 							  "typescript"
 							  "caddyfile"
