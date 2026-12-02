@@ -81,7 +81,4 @@ The sent text is briefly flashed."
 	  (comint-send-string proc (concat code "\n"))
 	  (deactivate-mark)))
 
-  ;; :bind (:map nodejs-repl-minor-mode-map
-  ;;			  "C-x C-e" . nodejs-repl-eval-send-selection)
-
   (define-key nodejs-repl-minor-mode-map (kbd "C-x C-e") #'nodejs-repl-eval-selection-dwim))
