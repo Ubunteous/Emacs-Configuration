@@ -126,6 +126,7 @@
 						   "replace-in-buffer"
 						   "smart-insert"
 						   ;; "ws"
+						   ;; "unadvise"
 						   "calendar" ;; year-calendar function
 						   ))
 
