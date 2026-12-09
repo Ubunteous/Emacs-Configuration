@@ -54,7 +54,7 @@
 			   (nodejs-repl-eval--find-block
 				(1- back) (lambda (n) (= (treesit-node-end n) back)))))))
 
-  (defun nodejs-repl-eval-selection-bounds ()
+  (defun nodejs-repl--eval-selection-bounds ()
 	"Return (BEG . END): active region, else block, else current line."
 	(cond ((use-region-p)
 		   (cons (region-beginning) (region-end)))
@@ -67,16 +67,14 @@
 	"Send the region, block, or line at point to the Node.js REPL.
 The sent text is briefly flashed."
 	(interactive)
-	(let* ((region-active-p (use-region-p))
-		   (bounds (unless region-active-p (nodejs-repl-eval-selection-bounds)))
-		   (beg (if region-active-p (region-beginning) (car bounds)))
-		   (end (if region-active-p (region-end) (cdr bounds)))
+	(let* ((bounds (nodejs-repl--eval-selection-bounds))
+		   (beg (car bounds))
+		   (end (cdr bounds))
 		   (code (buffer-substring-no-properties beg end))
 		   (proc (nodejs-repl--get-or-create-process)))
 
 	  (let ((pulse-iterations 10))
 		(pulse-momentary-highlight-region beg end 'highlight-send-repl))
-	  ;; (pulse-momentary-highlight-region beg end 'pulse-highlight-start-face))
 
 	  (comint-send-string proc (concat code "\n"))
 	  (deactivate-mark)))
