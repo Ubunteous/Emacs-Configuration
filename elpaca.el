@@ -134,13 +134,6 @@
 ;; (load-user-file "perso/cursor-color") ;; cool but I still do not know why I made it
 ;; (breaktime-start (* 22 60)) ;; 22 minutes
 
-;;;;;;;;;;;;;;;;;;;;;;
-;;   experimental   ;;
-;;;;;;;;;;;;;;;;;;;;;;
-
-(load-user-files "experimental"
-				 '("nodejs-repl-dwim"))
-
 ;;;;;;;;;;;;;;;;;;;;
 ;;   appearance   ;;
 ;;;;;;;;;;;;;;;;;;;;
