@@ -9,9 +9,14 @@
 (defun orgtbl--collect-table-names ()
   "Return all #+name: values in current buffer."
   (org-element-map (org-element-parse-buffer)
-				   'table
-				   (lambda (tbl)
-					 (plist-get (cadr tbl) :name))))
+	  'table
+	(lambda (tbl)
+	  (plist-get (cadr tbl) :name))))
+
+(defun orgtbl--make-bracket-with-id ()
+  (progn
+	(setq orgtbl-index (+ 1 orgtbl-index))
+	(concat "\t\"" (number-to-string orgtbl-index) "\": {\n")))
 
 (defun orgtbl--to-json (table)
   "Convert org TABLE to JSON."
@@ -22,27 +27,21 @@
 
   (setq orgtbl-index -1)
 
-  (let ((make-bracket-with-id
-		 (lambda ()
-		   (progn
-			 (setq orgtbl-index (+ 1 orgtbl-index))
-			 (concat "\t\"" (number-to-string orgtbl-index) "\": {\n")))))
+  (orgtbl-to-generic
+   (let ((formatted-header (mapcar (-rpartial 'concat "\": \"") (car table)))
+		 (content (cdr table)))
+	 (mapcar (lambda (row)
+			   (cl-mapcar #'concat formatted-header row))
+			 content))
 
-	(orgtbl-to-generic
+   (org-combine-plists
+	'(
+	  :sep ",\n"
+	  :tstart "{" :tend "}"
+	  :lstart orgtbl--make-bracket-with-id :lend "\n\t},"
+	  :llstart orgtbl--make-bracket-with-id :llend "\n\t}"
+	  :fmt (lambda (cell) (format "  \t\t\"%s\"" cell))))))
 
-	 (let ((formatted-header (mapcar (-rpartial 'concat "\": \"") (car table)))
-		   (content (cdr table)))
-	   (mapcar (lambda (row)
-				 (cl-mapcar #'concat formatted-header row))
-			   content))
-
-	 (org-combine-plists
-	  '(
-		:sep ",\n"
-		:tstart "{" :tend "}"
-		:lstart (lambda () (funcall make-bracket-with-id)) :lend "\n\t},"
-		:llstart (lambda () (funcall make-bracket-with-id)) :llend "\n\t}"
-		:fmt (lambda (cell) (format "  \t\t\"%s\"" cell)))))))
 
 (defun orgtbl--write-to-file (filepath table)
   (with-temp-file filepath (insert (orgtbl--to-json table))))
