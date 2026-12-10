@@ -6,6 +6,7 @@
 
 (use-package writeroom-mode
   :defer t
+  :after dired
   ;; :init
   ;; (add-hook 'writeroom-mode-enable-hook (lambda () (centaur-tabs-mode -1) (display-line-numbers-mode -1)))
   ;; (add-hook 'writeroom-mode-disable-hook (lambda () (centaur-tabs-mode 1) (display-line-numbers-mode 1)))
