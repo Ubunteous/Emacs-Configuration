@@ -188,7 +188,7 @@
    '("b" . meow-back-word)
    '("B" . meow-back-symbol)
    '("c" . meow-change)
-   '("d" . remapped-meow-delete) ;; meow--kbd-delete-char is now set to C-d d
+   '("d" . remapped-meow-delete-dwim) ;; meow--kbd-delete-char is now set to C-d d
    '("e" . meow-prev)
    '("E" . meow-prev-expand)
    ;; '("f" . meow-find)
@@ -236,7 +236,7 @@
    '("v" . meow-search)
    '("w" . meow-next-word)
    '("W" . meow-next-symbol)
-   '("x" . remapped-meow-delete)
+   '("x" . remapped-meow-delete-dwim)
    '("X" . meow-backward-delete)
    '("y" . meow-save)
    '("Y" . meow-comment-and-duplicate)
@@ -295,7 +295,6 @@
 ;;;;;;;;;;;;;;;
 ;; Functions ;;
 ;;;;;;;;;;;;;;;
-
 
 (defun meow-undo-dwim ()
   (interactive)
@@ -409,7 +408,9 @@
   (interactive)
   (nt--call-negative 'meow-till-repeatidly))
 
-(defun remapped-meow-delete ()
+(defun remapped-meow-delete-dwim ()
   "Call delete-char from its new position (more reliable than meow--kbd-delete-char)."
   (interactive)
-  (meow--execute-kbd-macro 'delete-char))
+  (if (region-active-p)
+	  (kill-region (region-beginning) (region-end))
+	(meow--execute-kbd-macro 'delete-char)))
