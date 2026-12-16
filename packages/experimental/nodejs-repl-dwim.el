@@ -82,4 +82,11 @@ The sent text is briefly flashed."
 	(interactive)
 	(nodejs-repl-eval--region (point-min) (point)))
 
-  (define-key nodejs-repl-minor-mode-map (kbd "C-x C-e") #'nodejs-repl-eval-selection-dwim))
+  (define-key nodejs-repl-minor-mode-map (kbd "C-x C-e") #'nodejs-repl-eval-selection-dwim)
+
+  (defun nodejs-repl-eval-repeat ()
+	(interactive)
+	(with-current-buffer (get-buffer "*nodejs*")
+	  (goto-char (point-max))
+	  (comint-previous-input 1)
+	  (comint-send-input))))
