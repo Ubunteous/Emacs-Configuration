@@ -63,20 +63,23 @@
 			 (cons (treesit-node-start block) (treesit-node-end block))))
 		  (t (cons (line-beginning-position) (line-end-position)))))
 
+  (defun nodejs-repl-eval--region (beg end)
+	(let ((pulse-iterations 10)
+		  (code (buffer-substring-no-properties beg end))
+		  (proc (nodejs-repl--get-or-create-process)))
+	  (pulse-momentary-highlight-region beg end 'highlight-send-repl)
+	  (comint-send-string proc (concat code "\n"))
+	  (deactivate-mark)))
+
   (defun nodejs-repl-eval-selection-dwim ()
 	"Send the region, block, or line at point to the Node.js REPL.
 The sent text is briefly flashed."
 	(interactive)
-	(let* ((bounds (nodejs-repl--eval-selection-bounds))
-		   (beg (car bounds))
-		   (end (cdr bounds))
-		   (code (buffer-substring-no-properties beg end))
-		   (proc (nodejs-repl--get-or-create-process)))
+	(let* ((bounds (nodejs-repl--eval-selection-bounds)))
+	  (nodejs-repl-eval--region (car bounds) (cdr bounds))))
 
-	  (let ((pulse-iterations 10))
-		(pulse-momentary-highlight-region beg end 'highlight-send-repl))
-
-	  (comint-send-string proc (concat code "\n"))
-	  (deactivate-mark)))
+  (defun nodejs-repl-eval-before-point ()
+	(interactive)
+	(nodejs-repl-eval--region (point-min) (point)))
 
   (define-key nodejs-repl-minor-mode-map (kbd "C-x C-e") #'nodejs-repl-eval-selection-dwim))
